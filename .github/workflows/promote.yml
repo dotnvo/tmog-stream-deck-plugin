@@ -1,0 +1,157 @@
+name: Promote tested installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Run ID of the successful main build you installed and tested
+        required: true
+        type: string
+      publish:
+        description: Publish to GitHub Releases after verifying the installer
+        default: false
+        type: boolean
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.candidate.outputs.artifact_id }}
+      installer: ${{ steps.candidate.outputs.installer }}
+      digest: ${{ steps.candidate.outputs.digest }}
+      commit: ${{ steps.candidate.outputs.commit }}
+      tag: ${{ steps.inspect.outputs.tag }}
+    steps:
+      - name: Find the tested build
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          if [[ ! "$BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Enter the numeric run ID from the build URL.' >&2
+            exit 1
+          fi
+          workflow=$(gh api "repos/$GH_REPO/actions/workflows/build.yml" --jq '.id')
+          build=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID")
+          commit=$(jq -er --arg repo "$GH_REPO" --argjson workflow "$workflow" '
+            select(.workflow_id == $workflow and .head_repository.full_name == $repo
+              and .head_branch == "main" and .conclusion == "success"
+              and (.event == "push" or .event == "workflow_dispatch"))
+            | .head_sha | select(test("^[a-f0-9]{40}$"))
+          ' <<< "$build") || {
+            echo 'Choose a successful Build Stream Deck plugin run from main in this repository.' >&2
+            exit 1
+          }
+          artifact=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID/artifacts?per_page=100" | jq -ce '
+            [.artifacts[] | select(.expired == false and (.name | endswith(".streamDeckPlugin")))]
+            | if length == 1 then .[0] else error("Expected exactly one unexpired installer") end
+          ')
+          installer=$(jq -er '.name | select(test("^[A-Za-z0-9][A-Za-z0-9._-]*[.]streamDeckPlugin$"))' <<< "$artifact")
+          digest=$(jq -er '.digest | select(test("^sha256:[a-f0-9]{64}$"))' <<< "$artifact")
+          printf 'artifact_id=%s\ninstaller=%s\ndigest=%s\ncommit=%s\n' \
+            "$(jq -er '.id' <<< "$artifact")" "$installer" "$digest" "$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          artifact-ids: ${{ steps.candidate.outputs.artifact_id }}
+          path: candidate
+          skip-decompress: true
+      - name: Verify installer hash and version
+        id: inspect
+        env:
+          INSTALLER: ${{ steps.candidate.outputs.installer }}
+          DIGEST: ${{ steps.candidate.outputs.digest }}
+          COMMIT: ${{ steps.candidate.outputs.commit }}
+        run: |
+          printf '%s  %s\n' "${DIGEST#sha256:}" "candidate/$INSTALLER" | sha256sum --check
+          version=$(python3 - "candidate/$INSTALLER" <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+          import zipfile
+
+          package = pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(package) as archive:
+              manifests = [
+                  name for name in archive.namelist()
+                  if re.fullmatch(r"[^/]+[.]sdPlugin/manifest[.]json", name)
+              ]
+              if len(manifests) != 1:
+                  sys.exit("Expected exactly one plugin manifest")
+              version = json.loads(archive.read(manifests[0]))["Version"]
+
+          if not re.fullmatch(r"[0-9]+(?:[.][0-9]+){3}", version):
+              sys.exit("Expected a four-part plugin version")
+          if not package.name.endswith(f"-{version}.streamDeckPlugin"):
+              sys.exit("Installer filename does not match the manifest version")
+          print(version)
+          PY
+          )
+          printf 'tag=v%s\n' "$version" >> "$GITHUB_OUTPUT"
+          printf '### Verified installer\n\n- File: `%s`\n- Commit: `%s`\n- Release tag: `v%s`\n- Digest: `%s`\n' \
+            "$INSTALLER" "$COMMIT" "$version" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    if: inputs.publish
+    needs: verify
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ needs.verify.outputs.tag }}
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          path: release
+          skip-decompress: true
+      - name: Publish the verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          INSTALLER: ${{ needs.verify.outputs.installer }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          asset="release/$INSTALLER"
+          printf '%s  %s\n' "${DIGEST#sha256:}" "$asset" | sha256sum --check
+
+          if gh release view "$TAG" --json url --jq '.url'; then
+            published_commit=$(gh api "repos/$GH_REPO/commits/$TAG" --jq '.sha')
+            published_digest=$(gh api "repos/$GH_REPO/releases/tags/$TAG" |
+              jq -r --arg installer "$INSTALLER" '.assets[] | select(.name == $installer) | .digest')
+            if [[ "$published_commit" == "$COMMIT" && "$published_digest" == "$DIGEST" ]]; then
+              echo 'This exact installer is already published.'
+              exit 0
+            fi
+            echo 'This version already has a different release. Bump the plugin version and build again.' >&2
+            exit 1
+          fi
+
+          tag_args=(--target "$COMMIT")
+          if tag_commit=$(gh api "repos/$GH_REPO/commits/$TAG" --jq '.sha' 2>/dev/null); then
+            if [[ "$tag_commit" != "$COMMIT" ]]; then
+              echo 'The release tag already points to a different commit.' >&2
+              exit 1
+            fi
+            tag_args=(--verify-tag)
+          fi
+          gh release create "$TAG" "$asset" "${tag_args[@]}" --generate-notes \
+            --notes 'This is the installer verified from the Windows build. See the README for setup and requirements.'

@@ -47,6 +47,8 @@ jobs:
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
+    concurrency:
+      group: release-${{ github.ref_name }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

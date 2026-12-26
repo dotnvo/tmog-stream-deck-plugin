@@ -74,6 +74,8 @@ git push -u origin main
 
 ## Publish an installer
 
+To publish the exact installer you tried on your test PCs, use **Promote tested installer**. See the [release guide](RELEASING.md) for the full GitHub and Maker Console process.
+
 Builds on pull requests and main publish a temporary artifact for testing. To publish a permanent installer to [GitHub Releases](https://github.com/dotnvo/tmog-stream-deck-plugin/releases), push a tag that matches the four-part version in the plugin manifest. For example:
 
 ```powershell
