@@ -1,57 +1,102 @@
 {
   "Name": "TMOG Performance",
-  "Version": "1.2.0.0",
-  "Author": "nrvonogd",
+  "Version": "1.2.1.0",
+  "Author": "dotnvo",
   "Description": "Live performance graphs that open the corresponding TMOG view.",
   "UUID": "com.local.tmogmonitor",
-  "Icon": "graph",
+  "Icon": "art/app",
   "Category": "TMOG Performance",
-  "CategoryIcon": "graph",
+  "CategoryIcon": "art/category",
+  "URL": "https://github.com/dotnvo/tmog-stream-deck-plugin",
   "CodePath": "plugin.cjs",
   "SDKVersion": 2,
-  "Software": { "MinimumVersion": "7.1" },
-  "Nodejs": { "Version": "24" },
-  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "Nodejs": {
+    "Version": "24"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
   "Actions": [
     {
       "UUID": "com.local.tmogmonitor.cpu",
       "Name": "CPU",
-      "Icon": "graph",
+      "Icon": "art/cpu",
       "Tooltip": "Live CPU utilization. Press to open TMOG Performance > CPU.",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "graph", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "graph",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.local.tmogmonitor.memory",
       "Name": "Memory",
-      "Icon": "graph",
+      "Icon": "art/memory",
       "Tooltip": "Live memory utilization. Press to open TMOG Performance > Memory.",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "graph", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "graph",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.local.tmogmonitor.gpu",
       "Name": "GPU",
-      "Icon": "graph",
+      "Icon": "art/gpu",
       "Tooltip": "Live GPU engine utilization. Press to open TMOG Performance > GPU.",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "graph", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "graph",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.local.tmogmonitor.network",
       "Name": "Network",
-      "Icon": "graph",
+      "Icon": "art/network",
       "Tooltip": "Live receive and send throughput. Press to open TMOG Performance > Network.",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "graph", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "graph",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.local.tmogmonitor.disk",
       "Name": "Disk",
-      "Icon": "graph",
+      "Icon": "art/disk",
       "Tooltip": "Live system disk active time. Press to open that disk in TMOG Performance.",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "graph", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "graph",
+          "ShowTitle": false
+        }
+      ]
     }
   ]
 }

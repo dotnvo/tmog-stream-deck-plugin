@@ -173,11 +173,20 @@ socket.addEventListener('message', ({ data }) => {
     }
     if (event.event === 'keyDown') {
         const child = powershell('Open-TmogPerformance.ps1', ['-View', kind.view]);
+        let alerted = false;
+        const showFailure = message => {
+            if (alerted) return;
+            alerted = true;
+            log(message);
+            if (actions.has(event.context) && socket.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ event: 'showAlert', context: event.context }));
+            }
+        };
         child.stdout.resume();
         child.stderr.resume();
-        child.on('error', error => log(error.message));
+        child.on('error', error => showFailure(error.message));
         child.on('close', code => {
-            if (code !== 0) log('TMOG navigation exit code ' + code + ' for ' + kind.view);
+            if (code !== 0) showFailure('TMOG navigation exit code ' + code + ' for ' + kind.view);
         });
     }
 });
