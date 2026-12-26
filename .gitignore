@@ -1,0 +1,4 @@
+/dist/
+*.streamDeckPlugin
+*.log
+TMOG-last-run.txt

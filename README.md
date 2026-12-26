@@ -1,0 +1,69 @@
+# TMOG Performance for Stream Deck
+
+An independent Windows Stream Deck plugin by **nrvonogd**. Each key shows a live reading. Press it to bring Task Manager TMOG forward and open the corresponding Performance view.
+
+**Credit:** [Task Manager TMOG](https://www.tmog.org/) was created by **Dave Plummer**, the original author of Windows Task Manager. TMOG provides the desktop software and Performance views used by this integration. Install it separately from its official site.
+
+## Why use it?
+
+- **Go from a reading to the detail view in one press.** See a spike on the key, then press it to open that resource's Performance view in TMOG. For example, the Network key takes you directly from the RX and TX graph to Network.
+- **Keep your window and your context.** A press brings forward the existing TMOG window, restores it if minimized, or starts TMOG if closed.
+- **See the trend while you work.** The keys sample Windows locally and show live values with about a minute of history. Readings continue when TMOG is closed.
+- **Pick the gauges you use.** Each metric is a separate Stream Deck action, so you can put your most useful keys wherever they fit on your deck.
+
+| Key | Live reading | Opens in TMOG |
+| --- | --- | --- |
+| CPU | Total CPU utilization | CPU |
+| Memory | Physical memory in use | Memory |
+| GPU | Busiest GPU engine reported by Windows | First GPU listed in Performance |
+| Network | Combined receive and send rates for active Ethernet and Wi-Fi adapters | Network |
+| Disk | Active time for the physical disk containing the Windows system drive | That disk |
+
+A dash means the metric hasn't returned a recent sample. The GPU key is intended for single-GPU systems in this beta. It can report the busiest engine across adapters on a multi-GPU PC, while the key press opens the first GPU in TMOG. Device selection is a future improvement.
+
+## Install on Windows
+
+1. Install Task Manager TMOG and Elgato Stream Deck. Use Stream Deck 7.1 or later.
+2. Double-click a `.streamDeckPlugin` package to install or update it.
+3. In the Stream Deck action list, look for **TMOG Performance** and drag the keys you want onto your deck.
+
+This beta has been developed against TMOG's English Windows interface. The launcher looks for the standard per-user and all-users installations and can also use an already open TMOG window. Windows Performance Counters supply GPU and disk readings where supported.
+
+## Build an update
+
+Development requires Windows, PowerShell, and Node.js on your PATH. The installer contains the plugin code and does not require a separate Node.js install on a user's PC.
+
+1. Edit the plugin under `com.local.tmogmonitor.sdPlugin/`.
+2. Increment the four-part `Version` in `manifest.json` for each build you plan to install over a previous build. Keep the plugin and action UUIDs stable so existing keys continue to work.
+3. From the repo root, build the installer:
+
+   ```powershell
+   .\build.ps1
+   ```
+
+4. Open the resulting package in `dist/` to install it. Stream Deck loads the installed copy, so source changes only take effect after rebuilding and reinstalling.
+5. Check that the keys show current readings. Press each new or changed key with TMOG closed, open, and minimized. For Disk, confirm the graph and the selected page both refer to the disk containing the Windows system drive. Test the package on a second PC before sharing it more widely.
+
+### Where to edit
+
+- `manifest.json` defines the actions, names, and version.
+- `plugin.cjs` handles Stream Deck events, manages samplers, and draws the charts.
+- `Measure-*.ps1` scripts supply the Windows readings. CPU and memory use Node's OS counters directly.
+- `Open-TmogPerformance.ps1` opens or focuses TMOG and selects the Performance view.
+
+To investigate a blank key or a failed press, check `tmog-monitor.log` and `TMOG-last-run.txt` under the installed plugin directory:
+
+```text
+%APPDATA%\Elgato\StreamDeck\Plugins\com.local.tmogmonitor.sdPlugin
+```
+
+## Set up the GitHub remote
+
+Create an empty repository on GitHub, then run these commands from the local repo. Replace the URL with the one GitHub gives you:
+
+```powershell
+git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPO.git
+git push -u origin main
+```
+
+Commit the source and documentation. Attach the versioned installer from `dist/` to a GitHub release when you're ready to share a build.
