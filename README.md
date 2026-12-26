@@ -72,4 +72,13 @@ git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPO.git
 git push -u origin main
 ```
 
-Commit the source and documentation. Attach the versioned installer from `dist/` to a GitHub release when you're ready to share a build.
+## Publish an installer
+
+Builds on pull requests and main publish a temporary artifact for testing. To publish a permanent installer to [GitHub Releases](https://github.com/dotnvo/tmog-stream-deck-plugin/releases), push a tag that matches the four-part version in the plugin manifest. For example:
+
+```powershell
+git tag -a v1.2.0.0 -m "TMOG Performance v1.2.0.0"
+git push origin v1.2.0.0
+```
+
+Actions checks that the tag matches the manifest, builds the installer, and attaches the same file to the GitHub release. For each new release, update and commit the manifest version before creating the tag.

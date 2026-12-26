@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -12,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      installer: ${{ steps.package.outputs.installer }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -20,10 +23,55 @@ jobs:
         with:
           node-version: 24
       - name: Build installer
+        id: package
         shell: powershell
-        run: .\build.ps1
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG) {
+            $manifest = Get-Content -LiteralPath .\com.local.tmogmonitor.sdPlugin\manifest.json -Raw | ConvertFrom-Json
+            if ($env:RELEASE_TAG -cne "v$($manifest.Version)") {
+              throw "Release tag must match manifest version v$($manifest.Version)."
+            }
+          }
+          $installer = .\build.ps1 | Select-Object -Last 1
+          if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw 'Installer not found.' }
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "installer=$([IO.Path]::GetFileName($installer))" + [Environment]::NewLine)
       - uses: actions/upload-artifact@v7
         with:
-          path: dist/*.streamDeckPlugin
+          path: dist/${{ steps.package.outputs.installer }}
           archive: false
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.installer }}
+          path: release
+          skip-decompress: true
+      - name: Publish installer to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          INSTALLER: ${{ needs.build.outputs.installer }}
+        run: |
+          asset="release/$INSTALLER"
+          test -s "$asset"
+          if assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' 2>/dev/null); then
+            if ! grep -Fxq "$INSTALLER" <<< "$assets"; then
+              gh release upload "$RELEASE_TAG" "$asset"
+            fi
+          else
+            gh release create "$RELEASE_TAG" "$asset" --verify-tag --generate-notes \
+              --title "TMOG Performance $RELEASE_TAG" \
+              --notes 'Download the .streamDeckPlugin asset and double-click it on Windows. Install Task Manager TMOG and Stream Deck 7.1 or later first.'
+          fi
