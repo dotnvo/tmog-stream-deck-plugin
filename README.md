@@ -1,6 +1,6 @@
 # TMOG Performance for Stream Deck
 
-An independent Windows Stream Deck plugin by **nrvonogd**. Each key shows a live reading. Press it to bring Task Manager TMOG forward and open the corresponding Performance view.
+An independent Windows Stream Deck plugin. Each key shows a live reading. Press it to bring Task Manager TMOG forward and open the corresponding Performance view.
 
 **Credit:** [Task Manager TMOG](https://www.tmog.org/) was created by **Dave Plummer**, the original author of Windows Task Manager. TMOG provides the desktop software and Performance views used by this integration. Install it separately from its official site.
 
