@@ -31,7 +31,7 @@ This beta has been developed against TMOG's English Windows interface. The launc
 
 ## Build an update
 
-Development requires Windows, PowerShell, and Node.js on your PATH. The installer contains the plugin code and does not require a separate Node.js install on a user's PC.
+Development requires Windows, PowerShell, and Node.js 24 or later with npm on your PATH. The build checks the source and uses a pinned Elgato CLI version to validate and package the installer. The installer runs with the Node.js runtime that comes with Stream Deck.
 
 1. Edit the plugin under `com.local.tmogmonitor.sdPlugin/`.
 2. Increment the four-part `Version` in `manifest.json` for each build you plan to install over a previous build. Keep the plugin and action UUIDs stable so existing keys continue to work.

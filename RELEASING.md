@@ -18,8 +18,8 @@ The version-tag workflow is still available as an alternative. A tag rebuilds th
 
 For the first listing, choose **Create product → Stream Deck plugin** in [Maker Console](https://maker.elgato.com/). After that, open the product and choose **Versions → Create version**.
 
-- Check the product against [Elgato's plugin guidelines](https://docs.elgato.com/guidelines/stream-deck/plugins/) and run `streamdeck validate` on the candidate source. See the [packaging guide](https://docs.elgato.com/streamdeck/sdk/introduction/distribution/) for preparing the Marketplace package.
-- Upload the installer, add release notes describing what changed, and submit it for review. If Marketplace packaging changes the file, test that package too.
+- Check the product against [Elgato's plugin guidelines](https://docs.elgato.com/guidelines/stream-deck/plugins/). The build runs Elgato's validation and packaging, so you can download the tested installer from GitHub Releases and upload that file directly.
+- Add release notes describing what changed and submit the package for review.
 - Leave automatic publishing unchecked if you want to choose the go-live date after approval.
 
 See [Elgato's version management guide](https://docs.elgato.com/maker-console/managing-products/) for the current submission steps.
