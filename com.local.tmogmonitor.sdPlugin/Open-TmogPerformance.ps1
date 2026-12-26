@@ -5,7 +5,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$log = Join-Path $PSScriptRoot 'TMOG-last-run.txt'
+$logDirectory = Join-Path $(if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [IO.Path]::GetTempPath() }) 'dotnvo\TMOG Performance'
+$null = New-Item -ItemType Directory -Path $logDirectory -Force
+$log = Join-Path $logDirectory 'TMOG-last-run.txt'
 try {
     Add-Type @'
 using System;

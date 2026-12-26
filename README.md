@@ -24,14 +24,14 @@ A dash means the metric hasn't returned a recent sample. The GPU key is intended
 ## Install on Windows
 
 1. Install Task Manager TMOG and Elgato Stream Deck. Use Stream Deck 7.1 or later.
-2. Double-click a `.streamDeckPlugin` package to install or update it.
+2. Install the plugin from Elgato Marketplace. For SDK 3 builds under review, install the processed test package downloaded from the product's **Versions** tab in Maker Console.
 3. In the Stream Deck action list, look for **TMOG Performance** and drag the keys you want onto your deck.
 
 This beta has been developed against TMOG's English Windows interface. The launcher looks for the standard per-user and all-users installations and can also use an already open TMOG window. Windows Performance Counters supply GPU and disk readings where supported.
 
 ## Build an update
 
-Development requires Windows, PowerShell, and Node.js 24 or later with npm on your PATH. The build checks the source and uses a pinned Elgato CLI version to validate and package the installer. The installer runs with the Node.js runtime that comes with Stream Deck.
+Development requires Windows, PowerShell, and Node.js 24 or later with npm on your PATH. The build installs the locked dependencies, bundles the official Elgato SDK with the plugin, then uses Elgato's CLI to validate and package the installer. The installer runs with the Node.js runtime that comes with Stream Deck.
 
 1. Edit the plugin under `com.local.tmogmonitor.sdPlugin/`.
 2. Increment the four-part `Version` in `manifest.json` for each build you plan to install over a previous build. Keep the plugin and action UUIDs stable so existing keys continue to work.
@@ -41,7 +41,7 @@ Development requires Windows, PowerShell, and Node.js 24 or later with npm on yo
    .\build.ps1
    ```
 
-4. Open the resulting package in `dist/` to install it. Stream Deck loads the installed copy, so source changes only take effect after rebuilding and reinstalling.
+4. The resulting package in `dist/` is the Maker Console upload. For a local test of Marketplace protection, download the processed package using the [DRM testing steps](RELEASING.md#submit-to-elgato).
 5. Check that the keys show current readings. Press each new or changed key with TMOG closed, open, and minimized. For Disk, confirm the graph and the selected page both refer to the disk containing the Windows system drive. Test the package on a second PC before sharing it more widely.
 
 ### Build on GitHub
@@ -53,14 +53,14 @@ Download the installer from the successful run and try it on a Windows PC with S
 ### Where to edit
 
 - `manifest.json` defines the actions, names, and version.
-- `plugin.cjs` handles Stream Deck events, manages samplers, and draws the charts.
+- `src/plugin.ts` handles Stream Deck events through the Elgato SDK, manages samplers, and draws the charts.
 - `Measure-*.ps1` scripts supply the Windows readings. CPU and memory use Node's OS counters directly.
 - `Open-TmogPerformance.ps1` opens or focuses TMOG and selects the Performance view.
 
-To investigate a blank key or a failed press, check `tmog-monitor.log` and `TMOG-last-run.txt` under the installed plugin directory:
+To investigate a blank key or a failed press, check `tmog-monitor.log` and `TMOG-last-run.txt` in the local log directory:
 
 ```text
-%APPDATA%\Elgato\StreamDeck\Plugins\com.local.tmogmonitor.sdPlugin
+%LOCALAPPDATA%\dotnvo\TMOG Performance
 ```
 
 ## Set up the GitHub remote

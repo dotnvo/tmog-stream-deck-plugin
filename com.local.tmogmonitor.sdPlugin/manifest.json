@@ -1,6 +1,6 @@
 {
   "Name": "TMOG Performance",
-  "Version": "1.2.1.0",
+  "Version": "1.2.2.0",
   "Author": "dotnvo",
   "Description": "Live performance graphs that open the corresponding TMOG view.",
   "UUID": "com.local.tmogmonitor",
@@ -8,8 +8,8 @@
   "Category": "TMOG Performance",
   "CategoryIcon": "art/category",
   "URL": "https://github.com/dotnvo/tmog-stream-deck-plugin",
-  "CodePath": "plugin.cjs",
-  "SDKVersion": 2,
+  "CodePath": "bin/plugin.mjs",
+  "SDKVersion": 3,
   "Software": {
     "MinimumVersion": "7.1"
   },

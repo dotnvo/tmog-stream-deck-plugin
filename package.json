@@ -1,0 +1,22 @@
+{
+  "name": "tmog-stream-deck-plugin",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.8",
+    "@rollup/plugin-commonjs": "29.0.2",
+    "@rollup/plugin-node-resolve": "15.2.2",
+    "@rollup/plugin-typescript": "12.1.0",
+    "@types/node": "24.1.0",
+    "rollup": "4.55.1",
+    "tslib": "2.8.1",
+    "typescript": "5.9.3"
+  }
+}

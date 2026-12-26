@@ -1,4 +1,6 @@
 /dist/
+/node_modules/
+/com.local.tmogmonitor.sdPlugin/bin/
 *.streamDeckPlugin
 *.log
 TMOG-last-run.txt

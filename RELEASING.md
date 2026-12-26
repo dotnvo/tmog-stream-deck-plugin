@@ -19,6 +19,7 @@ The version-tag workflow is still available as an alternative. A tag rebuilds th
 For the first listing, choose **Create product → Stream Deck plugin** in [Maker Console](https://maker.elgato.com/). After that, open the product and choose **Versions → Create version**.
 
 - Check the product against [Elgato's plugin guidelines](https://docs.elgato.com/guidelines/stream-deck/plugins/). The build runs Elgato's validation and packaging, so you can download the tested installer from GitHub Releases and upload that file directly.
+- Maker Console applies DRM after upload. To test that distribution, leave automatic publishing off and try the protected download from the product's Versions tab. The plugin uses the official Node SDK and sets `SDKVersion` to 3 to opt in. See [Elgato's DRM testing instructions](https://docs.elgato.com/streamdeck/sdk/introduction/distribution/#testing-with-drm).
 - Add release notes describing what changed and submit the package for review.
 - Leave automatic publishing unchecked if you want to choose the go-live date after approval.
 
