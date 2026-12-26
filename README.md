@@ -44,6 +44,12 @@ Development requires Windows, PowerShell, and Node.js on your PATH. The installe
 4. Open the resulting package in `dist/` to install it. Stream Deck loads the installed copy, so source changes only take effect after rebuilding and reinstalling.
 5. Check that the keys show current readings. Press each new or changed key with TMOG closed, open, and minimized. For Disk, confirm the graph and the selected page both refer to the disk containing the Windows system drive. Test the package on a second PC before sharing it more widely.
 
+### Build on GitHub
+
+The [build workflow](.github/workflows/build.yml) runs on pull requests and pushes to main. You can also start it manually from the Actions tab. It runs the same build script on a Windows runner and uploads the installer to the run's Artifacts section.
+
+Download the installer from the successful run and try it on a Windows PC with Stream Deck and TMOG before attaching it to a release.
+
 ### Where to edit
 
 - `manifest.json` defines the actions, names, and version.

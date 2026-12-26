@@ -1,0 +1,29 @@
+name: Build Stream Deck plugin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build installer
+        shell: powershell
+        run: .\build.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.streamDeckPlugin
+          archive: false
+          if-no-files-found: error
