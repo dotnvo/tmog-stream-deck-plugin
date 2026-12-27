@@ -33,7 +33,7 @@ This beta has been developed against TMOG's English Windows interface. The launc
 
 Development requires Windows, PowerShell, and Node.js 24 or later with npm on your PATH. The build installs the locked dependencies, bundles the official Elgato SDK with the plugin, then uses Elgato's CLI to validate and package the installer. The installer runs with the Node.js runtime that comes with Stream Deck.
 
-1. Edit the plugin under `com.local.tmogmonitor.sdPlugin/`.
+1. Edit the plugin in `src/` and `com.local.tmogmonitor.sdPlugin/`.
 2. Increment the four-part `Version` in `manifest.json` for each build you plan to install over a previous build. Keep the plugin and action UUIDs stable so existing keys continue to work.
 3. From the repo root, build the installer:
 
@@ -48,7 +48,7 @@ Development requires Windows, PowerShell, and Node.js 24 or later with npm on yo
 
 The [build workflow](.github/workflows/build.yml) runs on pull requests and pushes to main. You can also start it manually from the Actions tab. It runs the same build script on a Windows runner and uploads the installer to the run's Artifacts section.
 
-Download the installer from the successful run and try it on a Windows PC with Stream Deck and TMOG before attaching it to a release.
+Download the installer from the successful run. Follow the [release guide](RELEASING.md) to test the Windows installer for your distribution channel before publishing.
 
 ### Where to edit
 
@@ -74,13 +74,4 @@ git push -u origin main
 
 ## Publish an installer
 
-To publish the exact installer you tried on your test PCs, use **Promote tested installer**. See the [release guide](RELEASING.md) for the full GitHub and Maker Console process.
-
-Builds on pull requests and main publish a temporary artifact for testing. To publish a permanent installer to [GitHub Releases](https://github.com/dotnvo/tmog-stream-deck-plugin/releases), push a tag that matches the four-part version in the plugin manifest. For example:
-
-```powershell
-git tag -a v1.2.0.0 -m "TMOG Performance v1.2.0.0"
-git push origin v1.2.0.0
-```
-
-Actions checks that the tag matches the manifest, builds the installer, and attaches the same file to the GitHub release. For each new release, update and commit the manifest version before creating the tag.
+Use **Promote tested installer** to attach the tested build artifact to [GitHub Releases](https://github.com/dotnvo/tmog-stream-deck-plugin/releases). The version-tag workflow is also available and builds a fresh package. Follow the [release guide](RELEASING.md) for GitHub and Maker Console steps. The [Marketplace media folder](marketplace/media/README.md) has the icon, thumbnail, and three gallery images.

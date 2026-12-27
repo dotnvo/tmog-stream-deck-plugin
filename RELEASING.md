@@ -4,7 +4,7 @@
 
 1. Make the change and increment the four-part version in the plugin manifest. Keep the plugin and action UUIDs stable so existing keys continue to work.
 2. Push or merge the commit to `main`. In **Actions → Build Stream Deck plugin**, open the successful run for that commit and download its `.streamDeckPlugin` artifact. Save the run ID from the end of the URL.
-3. Install that artifact over the previous version on both Windows PCs. Check that the existing keys survive the update, the readings respond to activity, and changed keys open the matching TMOG views when TMOG is closed or minimized. Check that readings are still visible when TMOG is closed. If a check fails, fix it and test the artifact from the new build.
+3. Test the installer over the previous version on Windows, including a second PC when available. For a Marketplace SDK 3 build, use the processed download described below to test the install. Check that the existing keys survive the update, the readings respond to activity, and the keys navigate to the matching TMOG views when TMOG is closed, open, and minimized. Check that readings stay visible while TMOG is closed.
 
 ## Promote the tested installer
 
@@ -18,12 +18,12 @@ The version-tag workflow is still available as an alternative. A tag rebuilds th
 
 For the first listing, choose **Create product → Stream Deck plugin** in [Maker Console](https://maker.elgato.com/). After that, open the product and choose **Versions → Create version**.
 
-- Check the product against [Elgato's plugin guidelines](https://docs.elgato.com/guidelines/stream-deck/plugins/). The build runs Elgato's validation and packaging, so you can download the tested installer from GitHub Releases and upload that file directly.
+- Check the product against [Elgato's plugin guidelines](https://docs.elgato.com/guidelines/stream-deck/plugins/). Upload the package from the successful GitHub Actions build. If the same package is already on GitHub Releases, it can be used for the upload.
 - Maker Console applies DRM after upload. To test that distribution, leave automatic publishing off and try the protected download from the product's Versions tab. The plugin uses the official Node SDK and sets `SDKVersion` to 3 to opt in. See [Elgato's DRM testing instructions](https://docs.elgato.com/streamdeck/sdk/introduction/distribution/#testing-with-drm).
-- Add release notes describing what changed and submit the package for review.
-- Leave automatic publishing unchecked if you want to choose the go-live date after approval.
+- For the first listing, upload the [Marketplace icon, thumbnail, and all three gallery images](marketplace/media/README.md). Add release notes and choose **Submit for review**. A saved **Draft** is still editable. **Pending review** means it is in Elgato's queue.
+- Keep automatic publishing disabled while testing the processed installer. With that setting off, the **Release** button becomes available under **Versions** after approval.
 
-See [Elgato's version management guide](https://docs.elgato.com/maker-console/managing-products/) for the current submission steps.
+See [Elgato's review process](https://docs.elgato.com/maker-console/review-process/) and [version management guide](https://docs.elgato.com/maker-console/managing-products/).
 
 ## Reuse this for another Stream Deck plugin
 
